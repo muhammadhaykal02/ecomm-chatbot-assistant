@@ -1,0 +1,5 @@
+order_id,customer,status,tracking_number,carrier,eta
+MF-1001,Amina Rahman,delivered,1Z999AA10123456784,UPS,2025-06-12
+MF-1002,Yusuf Karim,shipped,9400111899223100012345,USPS,2025-06-25
+MF-1003,Layla Hassan,shipped,771234567890,FedEx,2025-06-28
+MF-1004,Omar Farouk,processing,,,2025-07-05

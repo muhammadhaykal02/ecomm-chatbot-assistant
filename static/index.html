@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amani Modest Wear — Chat</title>
+<style>
+  /* ── Warm boutique palette, inspired by classic abayas ── */
+  :root {
+    --cream: #f8f2e9;          /* page background */
+    --ivory: #fffdf8;          /* bot bubbles + input */
+    --deep-green: #274436;     /* user bubbles + buttons (abaya green) */
+    --deep-green-dark: #1c332a;
+    --gold: #c2a05a;           /* accents */
+    --ink: #2f2a25;            /* main text */
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Georgia, "Times New Roman", serif;
+    background: linear-gradient(180deg, var(--cream), #f1e7d8);
+    color: var(--ink);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Header (with the New chat button top-left) ── */
+  header { text-align: center; padding: 18px 16px 10px; position: relative; }
+  header h1 { font-size: 28px; letter-spacing: 2px; color: var(--deep-green); }
+  header p { font-style: italic; color: #7a6f60; font-size: 14px; margin-top: 4px; }
+  .gold-line { width: 60px; height: 2px; background: var(--gold); margin: 10px auto 0; }
+
+  #new-chat-btn {
+    position: absolute;
+    left: 16px;
+    top: 20px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 1px solid var(--deep-green);
+    background: transparent;
+    color: var(--deep-green);
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  #new-chat-btn:hover {
+    background: var(--deep-green);
+    color: var(--cream);
+  }
+
+  /* ── Chat area ── */
+  #chat-area {
+    flex: 1;
+    overflow-y: auto;
+    max-width: 760px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 16px;
+  }
+
+  .message { display: flex; margin: 10px 0; }
+  .message.user { justify-content: flex-end; }
+
+  .bubble {
+    max-width: 75%;
+    padding: 12px 16px;
+    border-radius: 18px;
+    line-height: 1.5;
+    font-size: 15px;
+  }
+  .message.bot .bubble {
+    background: var(--ivory);
+    border: 1px solid #e5d9c2;
+    border-bottom-left-radius: 4px;
+  }
+  .message.user .bubble {
+    background: var(--deep-green);
+    color: var(--cream);
+    border-bottom-right-radius: 4px;
+  }
+
+  /* ── Typing indicator: three gently blinking gold dots ── */
+  #typing { display: none; }
+  #typing .bubble { display: inline-flex; gap: 5px; align-items: center; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); animation: blink 1.2s infinite; }
+  .dot:nth-child(2) { animation-delay: 0.2s; }
+  .dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes blink { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
+
+  /* ── Escalation banner ── */
+  #escalation-banner {
+    display: none;
+    max-width: 760px;
+    width: calc(100% - 32px);
+    margin: 0 auto 8px;
+    background: #fdf3dc;
+    border: 1px solid var(--gold);
+    color: #6b5416;
+    padding: 10px 14px;
+    border-radius: 12px;
+    text-align: center;
+    font-size: 14px;
+  }
+
+  /* ── Input row ── */
+  .input-row {
+    max-width: 760px;
+    width: 100%;
+    margin: 0 auto;
+    display: flex;
+    gap: 10px;
+    padding: 12px 16px 6px;
+  }
+  #message-input {
+    flex: 1;
+    padding: 13px 18px;
+    border-radius: 999px;
+    border: 1px solid #dccfb6;
+    background: var(--ivory);
+    font-family: inherit;
+    font-size: 15px;
+    outline: none;
+  }
+  #message-input:focus { border-color: var(--gold); }
+  #send-btn {
+    padding: 13px 26px;
+    border-radius: 999px;
+    border: none;
+    background: var(--deep-green);
+    color: var(--cream);
+    font-family: inherit;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  #send-btn:hover { background: var(--deep-green-dark); }
+
+  /* ── Footer ── */
+  footer {
+    text-align: center;
+    font-size: 12px;
+    color: #8b8072;
+    padding: 8px 16px 14px;
+  }
+</style>
+</head>
+<body>
+
+  <header>
+    <!-- New chat moved here, top-left -->
+    <button id="new-chat-btn">✦ New chat</button>
+    <h1>Amani Modest Wear</h1>
+    <p>Modest fashion, heartfelt service — ask me anything</p>
+    <div class="gold-line"></div>
+  </header>
+
+  <div id="chat-area">
+    <!-- Welcome bubble: exists from the moment the page loads -->
+    <div class="message bot">
+      <div class="bubble">As-salamu alaykum! I'm Amani, your shopping assistant. How can I help you today — products, sizing, orders, or anything else?</div>
+    </div>
+    <!-- Typing dots: always kept LAST in the area so bubbles appear above it -->
+    <div id="typing" class="message bot">
+      <div class="bubble"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+    </div>
+  </div>
+
+  <div id="escalation-banner">☕ Please hold on — a human teammate has been notified and will join you shortly.</div>
+
+  <div class="input-row">
+    <input id="message-input" type="text" placeholder="Type your message here and press Enter" autocomplete="off">
+    <button id="send-btn">Send</button>
+  </div>
+
+  <footer>
+    AI assistant — answers may need verification.
+  </footer>
+
+<script>
+  // ── Session ID: one per browser, remembered via localStorage ─────────
+  let sessionId = localStorage.getItem("amani_session_id");
+  if (!sessionId) {
+    sessionId = "chat-" + Math.random().toString(36).slice(2, 10);
+    localStorage.setItem("amani_session_id", sessionId);
+  }
+
+  const chatArea = document.getElementById("chat-area");
+  const typingEl = document.getElementById("typing");
+  const inputEl  = document.getElementById("message-input");
+  const sendBtn  = document.getElementById("send-btn");
+  const banner   = document.getElementById("escalation-banner");
+
+  // ── Tiny, safe markdown renderer for bot replies ─────────────────────
+  // Step 1: escape HTML characters so nothing can inject markup/scripts.
+  // Step 2: convert **bold**, *italics*, and line breaks.
+  // Because escaping happens FIRST, this stays safe.
+  function renderMarkdown(text) {
+    let safe = text
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+
+    safe = safe
+      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")  // **bold**
+      .replace(/\*([^*]+)\*/g, "<em>$1</em>")            // *italics*
+      .replace(/\n/g, "<br>");                           // line breaks
+
+    return safe;
+  }
+
+  // Add one chat bubble.
+  // Bot messages go through renderMarkdown; user messages stay plain text.
+  function addMessage(role, text) {
+    const wrap = document.createElement("div");
+    wrap.className = "message " + role;
+    const bubble = document.createElement("div");
+    bubble.className = "bubble";
+
+    if (role === "bot") {
+      bubble.innerHTML = renderMarkdown(text);  // safe: escaped first
+    } else {
+      bubble.textContent = text;                // user text, no formatting
+    }
+
+    wrap.appendChild(bubble);
+    chatArea.insertBefore(wrap, typingEl);        // keep dots at the bottom
+    chatArea.scrollTop = chatArea.scrollHeight;   // auto-scroll to newest
+  }
+
+  // Send the message to our FastAPI /chat endpoint.
+  async function sendMessage() {
+    const text = inputEl.value.trim();
+    if (!text) return;
+    // Guard: ignore extra sends while the bot is still thinking.
+    if (typingEl.style.display === "flex") return;
+
+    addMessage("user", text);
+    inputEl.value = "";
+    typingEl.style.display = "flex";
+    banner.style.display = "none";
+
+    try {
+      const res = await fetch("/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: text, session_id: sessionId }),
+      });
+      const data = await res.json();
+      typingEl.style.display = "none";
+
+      if (!res.ok) {
+        addMessage("bot", "Sorry, something went wrong on our side. Please try again in a moment.");
+        return;
+      }
+
+      addMessage("bot", data.reply);
+
+      // Phase 5's flag becomes visible: show the hand-off banner.
+      if (data.escalate_to_human) {
+        banner.style.display = "block";
+      }
+    } catch (err) {
+      typingEl.style.display = "none";
+      addMessage("bot", "I couldn't reach the server. Is uvicorn still running?");
+    }
+  }
+
+  sendBtn.addEventListener("click", sendMessage);
+  inputEl.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") sendMessage();
+  });
+
+  // "New chat": fresh session ID + clear the screen.
+  // (The old conversation stays safely in SQLite on the server.)
+  document.getElementById("new-chat-btn").addEventListener("click", () => {
+    sessionId = "chat-" + Math.random().toString(36).slice(2, 10);
+    localStorage.setItem("amani_session_id", sessionId);
+    document.querySelectorAll(".message").forEach(m => {
+      if (m !== typingEl) m.remove();
+    });
+    banner.style.display = "none";
+    addMessage("bot", "A fresh start! How can I help you today?");
+  });
+</script>
+
+</body>
+</html>
